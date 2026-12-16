@@ -5,7 +5,7 @@ type: software
 authors:
   - family-names: Easterbrook
     given-names: Zakk
-version: "0.2.0"
+version: "0.2.1"
 date-released: 2026-12-16
 repository-code: "https://github.com/zakkeasterbrook/scroll-preservation"
 license: MIT
