@@ -21,6 +21,10 @@ Save the demo as `index.html` and open it locally in current Chrome or Edge. Use
 
 The page runs entirely in memory. Reloading discards the session. The check covers a local signing key and three simulated hosts. No account, coin or network connection is required.
 
+## Test the Python publisher and Node.js reader together
+
+Run `python interop.py` with Python 3.11+, the cryptography package and Node 24. The test serves only fragments B and C on loopback, checks exact recovery for three synthetic inputs, then removes B and requires the reader to fail without writing output. No external host is required.
+
 ## Independent replication
 
 The next experiment is to put each fragment on a separately operated host and recover the record on a clean machine with an independently retained verification key and recovery material. Measure failures alongside successes.
@@ -34,6 +38,6 @@ The next experiment is to put each fragment on a separately operated host and re
 
 ## Use and credit
 
-The [MIT license](LICENSE) covers the listed software. Papers and branding are excluded. Please cite Zakk Easterbrook, *Scroll: Recovering signed records after a publisher disappears*, v0.2.0, and the commit you tested. Cite the original draft under its byline, Solomon.
+The [MIT license](LICENSE) covers the listed software. Papers and branding are excluded. Please cite Zakk Easterbrook, *Scroll: Recovering signed records after a publisher disappears*, v0.2.1, and the commit you tested. Cite the original draft under its byline, Solomon.
 
 This is experimental software for public test records. Keep independent backups. No production service or support commitment is implied.
