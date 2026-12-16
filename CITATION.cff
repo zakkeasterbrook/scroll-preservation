@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "Please cite this research software and the exact commit used. The original whitepaper carries the byline Solomon."
+title: "Scroll: Recovering signed records after a publisher disappears"
+type: software
+authors:
+  - family-names: Easterbrook
+    given-names: Zakk
+version: "0.2.0"
+date-released: 2026-12-16
+repository-code: "https://github.com/zakkeasterbrook/scroll-preservation"
+license: MIT
+abstract: "Research software for testing the recovery of encrypted, signed records from two of three fragments. The MIT license covers the software only."
