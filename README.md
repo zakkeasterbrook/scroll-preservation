@@ -1,4 +1,6 @@
 # Scroll
+**[Try Scroll in your browser](https://zakkeasterbrook.github.io/zakkeasterbrook/scroll/)** · [Field report](FIELD-TEST.md) · [Cite this project](CITATION.cff)
+
 ### Can you recover the exact record after the publisher disappears?
 
 Scroll is a research project about preserving signed documents. A surviving fingerprint lets a reader recognize the original. Recovering the document also requires enough surviving bytes and, for encrypted records, the key.
@@ -7,11 +9,13 @@ Scroll is a research project about preserving signed documents. A surviving fing
 
 ## Whitepaper recovery trial
 
-The original 50-page PDF survived every single-server outage in a local test. Three fresh GitHub jobs also recovered the paper from different fragment pairs after the publisher job ended. All three matched the original SHA-256 digest.
+A reader in Tokyo recovered the original PDF after the publisher in Ohio and one storage host in Virginia went offline. The surviving fragments came from Frankfurt and California. All five machines shared one provider. [Read the field notes](FIELD-TEST.md).
+
+In a separate test, the original 50-page PDF survived every single-server outage in a local test. Three fresh GitHub jobs also recovered the paper from different fragment pairs after the publisher job ended. All three matched the original SHA-256 digest.
 
 [Read the results and repeat the experiment](REPLICATION.md) · [Inspect the run](https://github.com/zakkeasterbrook/scroll-preservation/actions/runs/49849936123)
 
-## Try a failure
+## Try it offline
 
 Save the demo as `index.html` and open it locally in current Chrome or Edge. Use sample text only. Seal a record, disconnect any one fragment and recover it. Disconnect a second fragment and try again. Restore one, then flip a byte to see verification fail.
 
@@ -27,3 +31,9 @@ The next experiment is to put each fragment on a separately operated host and re
 **Zakk Easterbrook** · Project originator
 
 [Original May 2026 draft](https://github.com/zakkeasterbrook/bitcoin/blob/main/papers/Scroll-Whitepaper-Renderer.pdf) · [Structured source](https://github.com/zakkeasterbrook/bitcoin/blob/main/protocols/scroll/content_full_detailed.jsonl)
+
+## Use and credit
+
+The [MIT license](LICENSE) covers the listed software. Papers and branding are excluded. Please cite Zakk Easterbrook, *Scroll: Recovering signed records after a publisher disappears*, v0.2.0, and the commit you tested. Cite the original draft under its byline, Solomon.
+
+This is experimental software for public test records. Keep independent backups. No production service or support commitment is implied.
