@@ -1,4 +1,6 @@
 # Scroll
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25300521.svg)](https://doi.org/10.5281/zenodo.25300521)
 **[Try Scroll in your browser](https://zakkeasterbrook.github.io/zakkeasterbrook/scroll/)** · [Field report](FIELD-TEST.md) · [Cite this project](CITATION.cff)
 
 ### Can you recover the exact record after the publisher disappears?
@@ -38,6 +40,6 @@ The next experiment is to put each fragment on a separately operated host and re
 
 ## Use and credit
 
-The [MIT license](LICENSE) covers the listed software. Papers and branding are excluded. Please cite Zakk Easterbrook, *Scroll: Recovering signed records after a publisher disappears*, v0.2.1, and the commit you tested. Cite the original draft under its byline, Solomon.
+The [MIT license](LICENSE) covers the listed software. Papers and branding are excluded. Please cite Zakk Easterbrook, *Scroll: Recovering signed records after a publisher disappears*, [v0.2.1](https://doi.org/10.5281/zenodo.25300522), and the commit you tested. Cite the original draft under its byline, Solomon.
 
 This is experimental software for public test records. Keep independent backups. No production service or support commitment is implied.
