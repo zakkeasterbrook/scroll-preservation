@@ -1,4 +1,4 @@
-The MIT License applies to the software in index.html, recovery.py, trial.py,
+The MIT License applies to the software in index.html, recovery.py, trial.py, interop.py,
 test.mjs, reader.cjs and the workflow files in .github/workflows/ only.
 The whitepapers, research reports, branding and other non-code materials
 are excluded from this grant.
