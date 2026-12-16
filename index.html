@@ -1,0 +1,69 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Scroll · Recovery lab</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f3eb;color:#173f38;margin:5vh auto;padding:0 20px;max-width:740px;font:16px/1.5 system-ui}header,nav{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}header{border-bottom:1px solid #aec1b5;padding-bottom:14px}b{font: bold 28px Georgia}small,code{font:13px monospace;overflow-wrap:anywhere}h1{font:normal clamp(34px,6vw,52px)/1.1 Georgia;letter-spacing:-1px;margin-bottom:18px}textarea,section{background:white;border:1px solid #ced8cd;border-radius:14px;padding:18px;width:100%;font:inherit;color:inherit}textarea{resize:vertical}button{padding:12px 17px;background:#164b40;color:white;border:0;border-radius:9px;font:inherit;cursor:pointer}button:disabled{opacity:.5}button.alt{background:transparent;color:#164b40;text-decoration:underline}section{margin:20px 0}label{display:block;padding:12px 0;border-bottom:1px solid #ddd}input{accent-color:#164b40;width:18px;height:18px;vertical-align:middle}output{display:block;white-space:pre-wrap;overflow-wrap:anywhere;font:22px Georgia}a{color:inherit}
+</style>
+<header><b>Scroll</b><small>RECOVERY LAB / LOCAL ONLY</small></header>
+<h1>What survives a missing copy?</h1>
+<p>Seal a sample record. Any two of three fragments can restore it. Reloading erases the session.</p>
+<textarea id=source rows=3 maxlength=4096 aria-label="Sample record">A hash can tell us what we found. It cannot bring back the missing words.</textarea>
+<nav><button id=seal>Sign and seal</button><button class=alt id=reset>Start over</button></nav>
+<section id=lab hidden><code id=digest></code><p>Choose which simulated hosts are online.</p>
+<div id=hosts></div>
+<label><input type=checkbox id=flip> Flip one bit in the first selected fragment</label>
+<p><button id=recover>Recover and verify</button></p>
+<strong id=status role=status></strong><output id=result></output></section>
+<p><small>Session key only · No uploads · Use sample data</small></p>
+<script>
+const el=id=>document.getElementById(id), U=Uint8Array, enc=new TextEncoder()
+const hash=async b=>Array.from(new U(await crypto.subtle.digest('SHA-256',b)),v=>v.toString(16).padStart(2,'0')).join('')
+const xor=(a,b)=>a.map((v,i)=>v^b[i])
+let state, revision=0
+const controls=[0,1,2].map(i=>{
+ const label=document.createElement('label'),box=document.createElement('input')
+ box.type='checkbox';box.checked=true
+ label.append(box,' Host '+ 'ABC'[i]);el('hosts').append(label);return box
+})
+function clearResult(){revision++;el('result').textContent='';el('status').textContent=''}
+el('lab').onchange=clearResult
+el('reset').onclick=()=>location.reload()
+el('seal').onclick=async()=>{
+ if(!el('source').value.trim())return el('source').focus()
+ el('seal').disabled=true
+ try{
+ const api=crypto.subtle
+ const data=enc.encode(JSON.stringify({t:'p',id:'p1',v:el('source').value})+'\n')
+ const pair=await api.generateKey('Ed25519',false,['sign','verify'])
+ const sig=await api.sign('Ed25519',pair.privateKey,data)
+ const key=await api.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+ const algo={name:'AES-GCM',iv:crypto.getRandomValues(new U(12))}
+ const bytes=new U(await api.encrypt(algo,key,data))
+ const m=Math.ceil(bytes.length/2),a=bytes.slice(0,m),b=new U(m)
+ b.set(bytes.slice(m))
+ const shards=[a,b,xor(a,b)]
+ state={key,algo,sig,pub:pair.publicKey,len:bytes.length,shards,checks:await Promise.all(shards.map(hash)),id:await hash(data)}
+ el('source').value='';el('source').hidden=true;el('seal').hidden=true
+ el('digest').textContent='SHA-256 / '+state.id;el('lab').hidden=false
+ }catch{alert('Signing unavailable. Open this file in a recent Chrome or Edge browser.');el('seal').disabled=false}
+}
+el('recover').onclick=async()=>{
+ clearResult();const rev=revision,s=state
+ const show=msg=>{if(rev===revision)el('status').textContent=msg}
+ const ids=[0,1,2].filter(i=>controls[i].checked)
+ if(ids.length<2)return show('Insufficient fragments. Restore another host.')
+ const pieces=[]
+ try{
+ for(const i of ids)pieces[i]=s.shards[i].slice()
+ if(el('flip').checked)pieces[ids[0]][0]^=1
+ for(const i of ids)if(await hash(pieces[i])!==s.checks[i])return show('Fragment '+ 'ABC'[i]+' failed verification. Exclude it or undo the change.')
+ let [a,b,c]=pieces
+ if(!a)a=xor(b,c)
+ if(!b)b=xor(a,c)
+ const ct=new U(2*a.length);ct.set(a);ct.set(b,a.length)
+ const data=await crypto.subtle.decrypt(s.algo,s.key,ct.slice(0,s.len))
+ if(await hash(data)!==s.id||!await crypto.subtle.verify('Ed25519',s.pub,s.sig,data))throw Error()
+ if(rev!==revision)return
+ el('result').textContent=JSON.parse(new TextDecoder().decode(data)).v
+ show('Recovered · SHA-256 and session signature verified')
+ }catch{show('Verification failed. No record released.')}
+}
+</script></html>
