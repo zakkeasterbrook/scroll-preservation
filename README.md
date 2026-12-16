@@ -5,6 +5,12 @@ Scroll is a research project about preserving signed documents. A surviving fing
 
 [Read the whitepaper](WHITEPAPER.md) · [Download the offline demo](https://raw.githubusercontent.com/zakkeasterbrook/scroll-preservation/main/index.html) · [View source](index.html)
 
+## Whitepaper recovery trial
+
+The original 50-page PDF survived every single-server outage in a local test. Three fresh GitHub jobs also recovered the paper from different fragment pairs after the publisher job ended. All three matched the original SHA-256 digest.
+
+[Read the results and repeat the experiment](REPLICATION.md) · [Inspect the run](https://github.com/zakkeasterbrook/scroll-preservation/actions/runs/49849936123)
+
 ## Try a failure
 
 Save the demo as `index.html` and open it locally in current Chrome or Edge. Use sample text only. Seal a record, disconnect any one fragment and recover it. Disconnect a second fragment and try again. Restore one, then flip a byte to see verification fail.
