@@ -1,0 +1,92 @@
+name: Recover public Scroll draft
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/recovery.yml', 'recovery.py']
+permissions:
+  contents: read
+jobs:
+  seal:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          curl -fsSL https://raw.githubusercontent.com/zakkeasterbrook/bitcoin/main/papers/Scroll-Whitepaper-Renderer.pdf -o paper.pdf
+          echo "2970b077ab8ac57fbc7dbe4fc36e4894070e726dac1f09828dd8b83d7d0d254b  paper.pdf" | sha256sum -c -
+          /usr/bin/python3 recovery.py seal paper.pdf bundle
+          rm paper.pdf
+      - uses: actions/upload-artifact@v4
+        with:
+          name: A
+          path: bundle/A
+          retention-days: 1
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: B
+          path: bundle/B
+          retention-days: 1
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: C
+          path: bundle/C
+          retention-days: 1
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: receipt.json
+          path: bundle/receipt.json
+          retention-days: 1
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verify.pub
+          path: bundle/verify.pub
+          retention-days: 1
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: recovery.key
+          path: bundle/recovery.key
+          retention-days: 1
+          if-no-files-found: error
+  recover:
+    needs: seal
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - {first: A, second: B}
+          - {first: A, second: C}
+          - {first: B, second: C}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.first }}
+          path: ${{ matrix.first }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.second }}
+          path: ${{ matrix.second }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: receipt.json
+          path: receipt.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: verify.pub
+          path: verify.pub
+      - uses: actions/download-artifact@v4
+        with:
+          name: recovery.key
+          path: recovery.key
+      - run: |
+          /usr/bin/python3 recovery.py recover receipt.json/receipt.json verify.pub/verify.pub recovery.key/recovery.key restored.pdf \
+            "${{ matrix.first }}=file://$PWD/${{ matrix.first }}/fragment" "${{ matrix.second }}=file://$PWD/${{ matrix.second }}/fragment"
+          echo "2970b077ab8ac57fbc7dbe4fc36e4894070e726dac1f09828dd8b83d7d0d254b  restored.pdf" | sha256sum -c -
